@@ -11,10 +11,12 @@ jobs:
     steps:
       - name: 查詢一次資料庫，讓 Supabase 知道有人在用
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" \
-            "https://yxugpveoigtkuxxttrpl.supabase.co/rest/v1/meetups?select=id&limit=1" \
-            -H "apikey: sb_publishable_lyjitgWLRT6yqFx-IrEKJw_4Ax5qEnQ")
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+            "https://yxugpveoigtkuxxttrpl.supabase.co/rest/v1/rpc/keepalive" \
+            -H "apikey: sb_publishable_lyjitgWLRT6yqFx-IrEKJw_4Ax5qEnQ" \
+            -H "Content-Type: application/json" -d '{}')
           echo "Supabase 回應：$code"
+          test "$code" = "200"
       - uses: actions/checkout@v4
       - name: 留下紀錄，避免 GitHub 太久沒動靜就自動停掉排程
         run: |
